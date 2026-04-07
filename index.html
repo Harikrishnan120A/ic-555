@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IC 555 Timer Calculator &amp; Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="assets/vendor/chart.umd.min.js" defer></script>
+  <script src="core.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="background-layer" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="hero__heading">
+      <p class="hero__eyebrow">Linear Integrated Circuits Virtual Lab</p>
+      <h1>IC 555 Timer Calculator &amp; Simulator</h1>
+      <p class="hero__subtitle">A virtual lab and design assistant for astable and monostable 555 timer circuits.</p>
+      <p class="hero__description">This simulator helps students understand and design 555 Timer circuits in astable and monostable mode through automatic calculations, waveform visualization, and real-time interaction.</p>
+    </div>
+
+    <div class="hero__actions">
+      <button id="presentationToggle" class="btn btn-primary" type="button" aria-label="Toggle presentation mode">Presentation Mode</button>
+      <span id="presentationBadge" class="badge">Standard View</span>
+      <button id="themeToggle" class="btn btn-outline" type="button" aria-label="Toggle theme">Toggle Dark Mode</button>
+      <button id="printReport" class="btn btn-soft" type="button">Export Printable Report</button>
+      <button id="resetAll" class="btn btn-danger" type="button">Reset All Fields</button>
+    </div>
+    <p class="hero__hint">Tip: Press P to enter or exit fullscreen presentation mode during viva demo.</p>
+  </header>
+
+  <main class="main-layout">
+    <section class="card save-card" aria-labelledby="saveDesignTitle">
+      <div class="section-title-row">
+        <h2 id="saveDesignTitle">Design Studio</h2>
+      </div>
+
+      <div class="save-controls">
+        <label class="control-inline">
+          <span>Design Name</span>
+          <input id="designName" type="text" placeholder="e.g., Lab Demo - 1Hz" maxlength="40" />
+        </label>
+        <button id="saveDesign" class="btn btn-primary" type="button">Save Circuit</button>
+        <label class="control-inline">
+          <span>Saved Designs</span>
+          <select id="savedDesigns"></select>
+        </label>
+        <button id="loadDesign" class="btn btn-soft" type="button">Load</button>
+        <button id="deleteDesign" class="btn btn-soft" type="button">Delete</button>
+      </div>
+      <p id="saveMessage" class="status-message" role="status" aria-live="polite"></p>
+
+      <div class="preset-rail" aria-label="Quick example presets">
+        <span class="preset-rail__label">Quick Presets</span>
+        <button class="chip apply-preset" type="button" data-preset="ledBlinker">LED Blinker</button>
+        <button class="chip apply-preset" type="button" data-preset="toneGenerator">Tone Generator</button>
+        <button class="chip apply-preset" type="button" data-preset="metronome">Metronome 2 Hz</button>
+        <button class="chip apply-preset" type="button" data-preset="pulseGenerator">Pulse Generator</button>
+        <button class="chip apply-preset" type="button" data-preset="delayTimer">2s Delay Timer</button>
+      </div>
+    </section>
+
+    <section class="mode-switch card" aria-label="Mode selection">
+      <button class="mode-tab active" data-mode="astable" type="button">Astable Mode</button>
+      <button class="mode-tab" data-mode="monostable" type="button">Monostable Mode</button>
+    </section>
+
+    <section id="astablePanel" class="mode-panel active" aria-labelledby="astableTitle">
+      <div class="panel-grid two-col">
+        <article class="card">
+          <div class="section-title-row">
+            <h2 id="astableTitle">Astable Input Panel</h2>
+            <div class="preset-group">
+              <button class="btn btn-soft apply-preset" type="button" data-preset="ledBlinker">LED Blinker</button>
+              <button class="btn btn-soft apply-preset" type="button" data-preset="toneGenerator">Tone Generator</button>
+              <button class="btn btn-soft apply-preset" type="button" data-preset="metronome">Metronome 2 Hz</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-row">
+              <label for="astableR1">R1 <span class="info" title="R1 controls charging path resistance in astable mode.">i</span></label>
+              <input id="astableR1" type="number" min="0" step="0.001" value="4.7" />
+              <select id="astableR1Unit">
+                <option value="ohm">Ohm</option>
+                <option value="kOhm" selected>kOhm</option>
+                <option value="MOhm">MOhm</option>
+              </select>
+            </div>
+            <input id="astableR1Slider" class="range" type="range" min="0.1" max="1000" step="0.1" value="4.7" />
+
+            <div class="field-row">
+              <label for="astableR2">R2 <span class="info" title="R2 affects both charging and discharging time.">i</span></label>
+              <input id="astableR2" type="number" min="0" step="0.001" value="10" />
+              <select id="astableR2Unit">
+                <option value="ohm">Ohm</option>
+                <option value="kOhm" selected>kOhm</option>
+                <option value="MOhm">MOhm</option>
+              </select>
+            </div>
+            <input id="astableR2Slider" class="range" type="range" min="0.1" max="1000" step="0.1" value="10" />
+
+            <div class="field-row">
+              <label for="astableC">C <span class="info" title="Capacitor value strongly impacts oscillator speed.">i</span></label>
+              <input id="astableC" type="number" min="0" step="0.001" value="10" />
+              <select id="astableCUnit">
+                <option value="pF">pF</option>
+                <option value="nF">nF</option>
+                <option value="uF" selected>uF</option>
+              </select>
+            </div>
+            <input id="astableCSlider" class="range" type="range" min="0.001" max="1000" step="0.001" value="10" />
+          </div>
+
+          <p id="astableValidation" class="status-message" role="status" aria-live="polite"></p>
+        </article>
+
+        <article class="card">
+          <div class="section-title-row">
+            <h2>Astable Output Panel</h2>
+          </div>
+          <div class="output-grid">
+            <div class="metric">
+              <span>Time HIGH (TH)</span>
+              <strong id="astableTH">--</strong>
+            </div>
+            <div class="metric">
+              <span>Time LOW (TL)</span>
+              <strong id="astableTL">--</strong>
+            </div>
+            <div class="metric">
+              <span>Total Period (T)</span>
+              <strong id="astableT">--</strong>
+            </div>
+            <div class="metric">
+              <span>Frequency <span class="info" title="Output oscillation rate, f = 1/T.">i</span></span>
+              <strong id="astableF">--</strong>
+            </div>
+            <div class="metric">
+              <span>Duty Cycle <span class="info" title="Percentage of one period for which output stays HIGH.">i</span></span>
+              <strong id="astableDuty">--</strong>
+            </div>
+          </div>
+
+          <details class="calc-details" open>
+            <summary>How it is calculated</summary>
+            <div id="astableSteps" class="calc-steps"></div>
+          </details>
+
+          <p class="mode-explain">Astable mode continuously switches between HIGH and LOW states. The capacitor repeatedly charges and discharges between 1/3 Vcc and 2/3 Vcc, producing a free-running square wave.</p>
+        </article>
+      </div>
+
+      <div class="panel-grid two-col wave-row">
+        <article class="card chart-card wave-mini">
+          <div class="section-title-row">
+            <h3>Astable Output Waveform</h3>
+            <button class="btn btn-outline export-chart" type="button" data-chart="astableWaveChart">Export PNG</button>
+          </div>
+          <p class="chart-note">Compact 2-cycle waveform with exact timing.</p>
+          <div id="astableWaveTags" class="wave-tags" aria-live="polite"></div>
+          <div class="chart-controls">
+            <button class="btn btn-outline btn-mini chart-zoom-in" type="button" data-chart="astableWaveChart">Zoom In</button>
+            <button class="btn btn-outline btn-mini chart-zoom-out" type="button" data-chart="astableWaveChart">Zoom Out</button>
+            <button class="btn btn-soft btn-mini chart-zoom-reset" type="button" data-chart="astableWaveChart">Reset</button>
+            <span class="chart-control-hint">Wheel zoom | Drag pan | Double-click reset</span>
+          </div>
+          <canvas id="astableWaveChart"></canvas>
+        </article>
+
+        <article class="card chart-card wave-mini">
+          <div class="section-title-row">
+            <h3>Capacitor Charge/Discharge</h3>
+            <button class="btn btn-outline export-chart" type="button" data-chart="astableCapChart">Export PNG</button>
+          </div>
+          <p class="chart-note">Dashed lines mark 1/3 Vcc and 2/3 Vcc thresholds used by the 555 comparators.</p>
+          <div class="chart-controls">
+            <button class="btn btn-outline btn-mini chart-zoom-in" type="button" data-chart="astableCapChart">Zoom In</button>
+            <button class="btn btn-outline btn-mini chart-zoom-out" type="button" data-chart="astableCapChart">Zoom Out</button>
+            <button class="btn btn-soft btn-mini chart-zoom-reset" type="button" data-chart="astableCapChart">Reset</button>
+            <span class="chart-control-hint">Wheel zoom | Drag pan | Double-click reset</span>
+          </div>
+          <canvas id="astableCapChart"></canvas>
+        </article>
+      </div>
+
+      <article class="card compare-card">
+        <div class="section-title-row">
+          <h3>Astable Circuit Comparison</h3>
+        </div>
+
+        <div class="panel-grid two-col compare-grid">
+          <div>
+            <h4>Circuit A (Current Design)</h4>
+            <p>Frequency: <strong id="compareAFrequency">--</strong></p>
+            <p>Duty Cycle: <strong id="compareADuty">--</strong></p>
+            <p>Period: <strong id="compareAPeriod">--</strong></p>
+          </div>
+
+          <div>
+            <h4>Circuit B (Custom Reference)</h4>
+            <div class="form-grid compact">
+              <div class="field-row">
+                <label for="compareR1">R1</label>
+                <input id="compareR1" type="number" min="0" step="0.001" value="3.3" />
+                <select id="compareR1Unit">
+                  <option value="ohm">Ohm</option>
+                  <option value="kOhm" selected>kOhm</option>
+                  <option value="MOhm">MOhm</option>
+                </select>
+              </div>
+              <input id="compareR1Slider" class="range" type="range" min="0.1" max="1000" step="0.1" value="3.3" />
+
+              <div class="field-row">
+                <label for="compareR2">R2</label>
+                <input id="compareR2" type="number" min="0" step="0.001" value="6.8" />
+                <select id="compareR2Unit">
+                  <option value="ohm">Ohm</option>
+                  <option value="kOhm" selected>kOhm</option>
+                  <option value="MOhm">MOhm</option>
+                </select>
+              </div>
+              <input id="compareR2Slider" class="range" type="range" min="0.1" max="1000" step="0.1" value="6.8" />
+
+              <div class="field-row">
+                <label for="compareC">C</label>
+                <input id="compareC" type="number" min="0" step="0.001" value="4.7" />
+                <select id="compareCUnit">
+                  <option value="pF">pF</option>
+                  <option value="nF">nF</option>
+                  <option value="uF" selected>uF</option>
+                </select>
+              </div>
+              <input id="compareCSlider" class="range" type="range" min="0.001" max="1000" step="0.001" value="4.7" />
+            </div>
+
+            <p>Frequency: <strong id="compareBFrequency">--</strong></p>
+            <p>Duty Cycle: <strong id="compareBDuty">--</strong></p>
+            <p>Period: <strong id="compareBPeriod">--</strong></p>
+          </div>
+        </div>
+
+        <p id="compareDelta" class="status-message"></p>
+      </article>
+    </section>
+
+    <section id="monostablePanel" class="mode-panel" aria-labelledby="monostableTitle">
+      <div class="panel-grid two-col">
+        <article class="card">
+          <div class="section-title-row">
+            <h2 id="monostableTitle">Monostable Input Panel</h2>
+            <div class="preset-group">
+              <button class="btn btn-soft apply-preset" type="button" data-preset="pulseGenerator">Pulse Generator</button>
+              <button class="btn btn-soft apply-preset" type="button" data-preset="delayTimer">2s Delay Timer</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-row">
+              <label for="monoR">R <span class="info" title="R controls pulse width with capacitor C.">i</span></label>
+              <input id="monoR" type="number" min="0" step="0.001" value="100" />
+              <select id="monoRUnit">
+                <option value="ohm">Ohm</option>
+                <option value="kOhm" selected>kOhm</option>
+                <option value="MOhm">MOhm</option>
+              </select>
+            </div>
+            <input id="monoRSlider" class="range" type="range" min="0.1" max="1000" step="0.1" value="100" />
+
+            <div class="field-row">
+              <label for="monoC">C <span class="info" title="C and R together define pulse width, T = 1.1RC.">i</span></label>
+              <input id="monoC" type="number" min="0" step="0.001" value="10" />
+              <select id="monoCUnit">
+                <option value="pF">pF</option>
+                <option value="nF">nF</option>
+                <option value="uF" selected>uF</option>
+              </select>
+            </div>
+            <input id="monoCSlider" class="range" type="range" min="0.001" max="1000" step="0.001" value="10" />
+          </div>
+
+          <div class="trigger-row">
+            <button id="triggerPulse" class="btn btn-primary" type="button">Trigger Pulse</button>
+            <span id="triggerStatus" class="badge">Idle</span>
+          </div>
+
+          <p id="monoValidation" class="status-message" role="status" aria-live="polite"></p>
+        </article>
+
+        <article class="card">
+          <div class="section-title-row">
+            <h2>Monostable Output Panel</h2>
+          </div>
+          <div class="output-grid">
+            <div class="metric">
+              <span>Pulse Width / T</span>
+              <strong id="monoT">--</strong>
+            </div>
+          </div>
+
+          <details class="calc-details" open>
+            <summary>How it is calculated</summary>
+            <div id="monoSteps" class="calc-steps"></div>
+          </details>
+
+          <p class="mode-explain">Monostable mode stays LOW until a trigger arrives. The output goes HIGH once for a controlled time interval, then returns LOW after capacitor voltage reaches 2/3 Vcc.</p>
+        </article>
+      </div>
+
+      <div class="panel-grid two-col wave-row">
+        <article class="card chart-card wave-mini">
+          <div class="section-title-row">
+            <h3>Monostable Output Waveform</h3>
+            <button class="btn btn-outline export-chart" type="button" data-chart="monoWaveChart">Export PNG</button>
+          </div>
+          <p class="chart-note">Mini pulse view with exact pulse width T.</p>
+          <div id="monoWaveTags" class="wave-tags" aria-live="polite"></div>
+          <div class="chart-controls">
+            <button class="btn btn-outline btn-mini chart-zoom-in" type="button" data-chart="monoWaveChart">Zoom In</button>
+            <button class="btn btn-outline btn-mini chart-zoom-out" type="button" data-chart="monoWaveChart">Zoom Out</button>
+            <button class="btn btn-soft btn-mini chart-zoom-reset" type="button" data-chart="monoWaveChart">Reset</button>
+            <span class="chart-control-hint">Wheel zoom | Drag pan | Double-click reset</span>
+          </div>
+          <canvas id="monoWaveChart"></canvas>
+        </article>
+
+        <article class="card chart-card wave-mini">
+          <div class="section-title-row">
+            <h3>Monostable Capacitor Charging Curve</h3>
+            <button class="btn btn-outline export-chart" type="button" data-chart="monoCapChart">Export PNG</button>
+          </div>
+          <p class="chart-note">The capacitor charges exponentially and the pulse ends when it reaches about 2/3 Vcc.</p>
+          <div class="chart-controls">
+            <button class="btn btn-outline btn-mini chart-zoom-in" type="button" data-chart="monoCapChart">Zoom In</button>
+            <button class="btn btn-outline btn-mini chart-zoom-out" type="button" data-chart="monoCapChart">Zoom Out</button>
+            <button class="btn btn-soft btn-mini chart-zoom-reset" type="button" data-chart="monoCapChart">Reset</button>
+            <span class="chart-control-hint">Wheel zoom | Drag pan | Double-click reset</span>
+          </div>
+          <canvas id="monoCapChart"></canvas>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel-grid two-col">
+      <article class="card formula-explain-card">
+        <h3>Formula Explanation Card</h3>
+        <div class="formula-explain-grid">
+          <div>
+            <h4>Why 0.693 in Astable Equations?</h4>
+            <p>The constant 0.693 is ln(2). In RC charging/discharging between 1/3 Vcc and 2/3 Vcc, the time interval naturally becomes RC multiplied by ln(2).</p>
+          </div>
+          <div>
+            <h4>Why 1.1 in Monostable Equation?</h4>
+            <p>Monostable pulse width uses 1.1RC because the capacitor charges from near 0 toward 2/3 Vcc during one-shot operation. This timing maps to about 1.1 time constants.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3>Formula Reference</h3>
+        <ul class="list">
+          <li>Astable: TH = 0.693 × (R1 + R2) × C</li>
+          <li>Astable: TL = 0.693 × R2 × C</li>
+          <li>Astable: T = TH + TL</li>
+          <li>Astable: f = 1 / T</li>
+          <li>Astable: Duty Cycle = (TH / T) × 100</li>
+          <li>Monostable: T = 1.1 × R × C</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>Theory Snapshot</h3>
+        <ul class="list">
+          <li>The 555 timer has two comparators, a flip-flop, and a discharge transistor.</li>
+          <li>Threshold levels are internally fixed near 1/3 Vcc and 2/3 Vcc.</li>
+          <li>Astable mode generates a continuous square wave.</li>
+          <li>Monostable mode generates one timed pulse per trigger.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>Practical Applications</h3>
+        <ul class="list">
+          <li>LED blinkers and status indicators</li>
+          <li>Tone and beep generator circuits</li>
+          <li>One-shot pulse generators</li>
+          <li>Delay timers and debounce circuits</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>Student Tips</h3>
+        <ul class="list">
+          <li>Start with kOhm and uF for low-frequency experiments.</li>
+          <li>Duty cycle in standard astable is usually above 50%.</li>
+          <li>Use smaller C values to increase oscillation frequency.</li>
+          <li>Always check practical resistor limits and capacitor tolerances.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
